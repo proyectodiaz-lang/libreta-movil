@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administración — Libretas de Novedades del Móvil</title>
+<style>
+:root{--bg:#070d1a;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.1);--tx:#e8eefc;--mu:#93a3c4;--ac:#3b82f6;--ac2:#60a5fa;--ok:#22c55e;--wa:#f59e0b;--er:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1000px 600px at 0% -10%,#1e3a8a55,transparent 60%),radial-gradient(800px 500px at 110% 0%,#0369a133,transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:20px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);display:grid;place-items:center;font-weight:800;box-shadow:0 6px 20px #1d4ed855}
+.top h1{margin:0;font-size:18px}.top p{margin:0;color:var(--mu);font-size:12px}
+.sp{flex:1}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--bd);padding:5px;border-radius:14px}
+.tabs button{border:0;background:none;color:var(--mu);font:inherit;font-weight:600;padding:9px 16px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:#1d4ed8;color:#fff}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:16px;backdrop-filter:blur(14px)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px}
+.stat b{display:block;font-size:26px;margin-top:4px}.stat span{color:var(--mu);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.filters>div{display:flex;flex-direction:column;gap:4px}
+label{font-size:11px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+input,select{background:rgba(0,0,0,.28);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 11px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--ac2)}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8);cursor:pointer;white-space:nowrap}
+.btn.sec{background:rgba(255,255,255,.08);border:1px solid var(--bd)}
+.btn.ok{background:linear-gradient(135deg,#16a34a,#15803d)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:8px}
+.btn.er{background:#7f1d1d}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;padding:10px 8px;border-bottom:1px solid var(--bd)}
+td{padding:10px 8px;border-bottom:1px solid var(--bd);vertical-align:middle}
+tr:hover td{background:rgba(255,255,255,.03)}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.b-on{background:#f59e0b22;color:#fcd34d;border:1px solid #f59e0b55}
+.b-fin{background:#22c55e22;color:#86efac;border:1px solid #22c55e55}
+.b-imp{background:#3b82f622;color:#93c5fd;border:1px solid #3b82f655}
+.b-nov{background:#ef444422;color:#fca5a5;border:1px solid #ef444455}
+.muted{color:var(--mu)}
+.empty{text-align:center;color:var(--mu);padding:30px}
+.modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:24px;overflow:auto;z-index:20}
+.modal .box{background:#0d1528;border:1px solid var(--bd);border-radius:18px;padding:16px;max-width:860px;width:100%}
+.modal .bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.preview{background:#9aa4b8;padding:16px;border-radius:12px;overflow:auto}
+.preview .hoja{margin:0 auto;box-shadow:0 10px 30px #0006}
+.login{max-width:380px;margin:12vh auto}
+.login input{width:100%;margin-bottom:10px}
+.login .btn{width:100%}
+.err{color:#fca5a5;min-height:18px;font-size:13px;margin:6px 0}
+.demo{background:#f59e0b22;border:1px solid #f59e0b66;color:#fcd34d;padding:8px 12px;border-radius:12px;font-size:12px;margin-bottom:14px}
+.toast{position:fixed;right:20px;bottom:20px;background:#111827ee;border:1px solid var(--bd);padding:12px 18px;border-radius:12px;font-weight:600;z-index:30}
+.hide{display:none!important}
+.chk{width:18px;height:18px}
+
+/* ================= HOJA (formato Libreta de Novedades del Móvil) ================= */
+.hoja{width:210mm;min-height:297mm;padding:12mm 15mm 12mm 20mm;background:#fff;color:#111;font-family:"Times New Roman",Times,serif;font-size:12pt;position:relative;line-height:1}
+.hoja .folio{position:absolute;top:10mm;right:15mm;width:30mm;height:30mm;border:2px solid #333;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif}
+.hoja .folio::before{content:"";position:absolute;inset:2.2mm;border:1px solid #333;border-radius:50%}
+.hoja .folio small{font-size:6pt;font-weight:700;letter-spacing:.3px}
+.hoja .folio b{font-size:15pt}
+.hoja .dep{position:absolute;top:12mm;left:20mm;font-family:Arial,sans-serif;font-size:8pt;line-height:1.3;color:#333}
+.hoja h1{text-align:center;font-size:14.5pt;font-weight:bold;margin:26mm 0 7mm;letter-spacing:.3px}
+.hoja .ln{margin:0 0 1.2mm;white-space:normal;line-height:8.6mm}
+.hoja .f{display:inline-block;line-height:1.2;border-bottom:1px dotted #000;min-width:16mm;text-align:center;position:relative;padding:0 2mm;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#0b2a7a;font-size:12pt;vertical-align:baseline}
+.hoja .f.w{min-width:28mm}.hoja .f.xw{min-width:44mm}.hoja .f.s{min-width:11mm}
+.hoja .f[data-c]::after{content:attr(data-c);position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:.6mm;font-family:"Times New Roman",serif;font-size:6.5pt;font-weight:bold;color:#222;white-space:nowrap}
+.hoja .f.cl::after{left:0;transform:none}
+.hoja .cap{font-size:6.5pt;font-weight:bold;font-style:normal}
+.hoja .el{display:grid;grid-template-columns:1fr 1fr 1fr;row-gap:5mm;margin:4mm 0 5mm;font-size:12pt}
+.hoja .el div{display:flex;align-items:center;gap:2mm}
+.hoja .bx{display:inline-flex;align-items:center;justify-content:center;width:8mm;height:7mm;border:1.4px solid #222;font-family:Arial,sans-serif;font-size:10pt;position:relative}
+.hoja .bx svg{position:absolute;inset:0;width:100%;height:100%}
+.hoja .dl{border-bottom:1px dotted #000;min-height:6.4mm;margin-bottom:1.6mm;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#0b2a7a;font-size:11pt;padding:0 1mm;line-height:6.2mm;white-space:nowrap;overflow:hidden}
+.hoja .lbl{display:flex;gap:2mm;align-items:flex-end}
+.hoja .lbl .dl{flex:1}
+.hoja .firmas{display:grid;grid-template-columns:1fr 1fr;gap:16mm;margin-top:12mm}
+.hoja .firmas div{text-align:center}
+.hoja .firmas .acl{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#0b2a7a;font-size:11pt;min-height:6mm;margin-bottom:1mm}
+.hoja .firmas .linea{border-top:1px dotted #000;padding-top:1.5mm;font-size:10.5pt}
+.hoja .pie{position:absolute;bottom:7mm;left:20mm;right:15mm;font-family:Arial,sans-serif;font-size:6.5pt;color:#777;display:flex;justify-content:space-between}
+
+/* QR stickers */
+.stk{width:90mm;height:120mm;border:2px solid #111;border-radius:6mm;padding:6mm;display:inline-flex;flex-direction:column;align-items:center;justify-content:space-between;margin:4mm;background:#fff;color:#111;font-family:Arial,sans-serif;page-break-inside:avoid;break-inside:avoid;vertical-align:top}
+.stk .t1{font-size:9pt;font-weight:700;letter-spacing:1px}.stk .t2{font-size:8pt;color:#444}
+.stk .int{font-size:26pt;font-weight:900;letter-spacing:1px}
+.stk svg{width:62mm;height:62mm}
+.stk .t3{font-size:9pt;font-weight:700;text-align:center;border-top:1px solid #999;padding-top:2mm;width:100%}
+.qrmini svg{width:54px;height:54px;background:#fff;border-radius:6px;padding:3px;display:block}
+.mapbox{height:380px;border-radius:14px;overflow:hidden;background:#0b1220;border:1px solid var(--bd);position:relative}
+.mapbox.big{height:calc(100vh - 230px);min-height:420px}
+.gstats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.gstats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 14px}
+.gstats b{display:block;font-size:18px}.gstats span{font-size:11px;color:var(--mu);text-transform:uppercase;font-weight:700}
+.sec-t{font-size:15px;font-weight:700;margin:16px 0 8px}
+#print{display:none}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff!important}
+  body>*:not(#print){display:none!important}
+  #print{display:block!important}
+  #print .hoja{page-break-after:always;break-after:page;box-shadow:none;margin:0}
+  #print .hoja:last-child{page-break-after:auto;break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(max-width:800px){.stats{grid-template-columns:1fr 1fr}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="modal"></div>
+<div id="print"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="config.js"></script>
+<script>
+/* ============ CONFIGURACIÓN (la misma que movil.html) ============ */
+const CONFIG = Object.assign({
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: '',
+  DEPENDENCIA: 'Policía Federal Argentina',
+  APP_URL: ''   // dirección pública de movil.html (vacío = misma carpeta que este panel)
+}, window.LM_CONFIG||{});
+/* ================================================================ */
+const APP_URL=CONFIG.APP_URL||location.href.replace(/[^/]*([?#].*)?$/,'movil.html');
+
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const ELEMENTOS=[['rueda_auxilio','Rueda de Auxilio:'],['llave_rueda','Llave de Rueda:'],['baliza','Baliza Triángulo:'],['matafuego','Matafuego'],['criquet','Criquet:'],['botiquin','Botiquín:']];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const fISO=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const km=v=>v===''||v==null||isNaN(+v)?'':Number(v).toLocaleString('es-AR');
+const money=v=>v===''||v==null||isNaN(+v)?'':Number(v).toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar Supabase'));document.head.appendChild(s)})}
+
+/* ============ BACKEND ============ */
+function demoSeed(){
+  if(!LS.get('lm_personal'))LS.set('lm_personal',[{lp:'2373',jerarquia:'Agente',nombre:'GÓMEZ Martín',pin:'1234',activo:true},{lp:'1001',jerarquia:'Cabo',nombre:'PÉREZ Juan',pin:'1234',activo:true}]);
+  if(!LS.get('lm_internos'))LS.set('lm_internos',[{numero:'1485',descripcion:'Patrullero',activo:true,token:'demo1485a7f3c2'},{numero:'1490',descripcion:'Camioneta',activo:true,token:'demo1490b8e4d1'}]);
+  if(!LS.get('lm_libretas'))LS.set('lm_libretas',[]);
+}
+const API={
+  demo:!CONFIG.SUPABASE_URL,sb:null,
+  async init(){if(this.demo)return demoSeed();await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');this.sb=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY)},
+  async session(){if(this.demo)return LS.get('lm_admin_demo',false);if(/access_token|code=/.test(location.href))await new Promise(r=>setTimeout(r,800));const{data}=await this.sb.auth.getSession();if(!data.session)return false;const r=await this.sb.rpc('es_admin');return r.data===true},
+  async login(email,pass){if(this.demo){LS.set('lm_admin_demo',true);return}const{error}=await this.sb.auth.signInWithPassword({email,password:pass});if(error)throw new Error('Email o contraseña incorrectos');const r=await this.sb.rpc('es_admin');if(r.data!==true){await this.sb.auth.signOut();throw new Error('Este usuario no es administrador')}},
+  async logout(){if(this.demo)return LS.set('lm_admin_demo',false);await this.sb.auth.signOut()},
+  async libretas(d1,d2){
+    if(this.demo)return LS.get('lm_libretas',[]).filter(l=>(!d1||l.fecha>=d1)&&(!d2||l.fecha<=d2)).sort((a,b)=>b.folio-a.folio);
+    let q=this.sb.from('libretas').select('*').order('folio',{ascending:false}).limit(1000);if(d1)q=q.gte('fecha',d1);if(d2)q=q.lte('fecha',d2);
+    const{data,error}=await q;if(error)throw error;return data;
+  },
+  async updLibreta(id,patch){
+    if(this.demo){const all=LS.get('lm_libretas',[]);const l=all.find(x=>x.id===id);Object.assign(l,patch);return LS.set('lm_libretas',all)}
+    const{error}=await this.sb.from('libretas').update(patch).eq('id',id);if(error)throw error;
+  },
+  async personal(){if(this.demo)return LS.get('lm_personal',[]).map(({pin,...p})=>({...p,tiene_pin:!!pin}));const{data,error}=await this.sb.from('personal').select('lp,jerarquia,nombre,activo,pin_hash').order('nombre');if(error)throw error;return data.map(({pin_hash,...p})=>({...p,tiene_pin:!!pin_hash}))},
+  async savePersona(p,pin){
+    if(this.demo){const all=LS.get('lm_personal',[]);const ex=all.find(x=>x.lp===p.lp);if(ex)Object.assign(ex,p,pin?{pin}:{});else all.push({...p,pin:pin||''});return LS.set('lm_personal',all)}
+    const{error}=await this.sb.from('personal').upsert(p);if(error)throw error;
+    if(pin){const r=await this.sb.rpc('admin_set_pin',{p_lp:p.lp,p_pin:pin});if(r.error)throw r.error}
+  },
+  async internos(){if(this.demo)return LS.get('lm_internos',[]);const{data,error}=await this.sb.from('internos').select('*').order('numero');if(error)throw error;return data},
+  async saveInterno(i){if(this.demo){const all=LS.get('lm_internos',[]);const ex=all.find(x=>x.numero===i.numero);ex?Object.assign(ex,i):all.push({...i,token:nuevoToken()});return LS.set('lm_internos',all)}const{error}=await this.sb.from('internos').upsert(i);if(error)throw error},
+  async regenerarQR(n){const token=nuevoToken();if(this.demo){const all=LS.get('lm_internos',[]);all.find(x=>x.numero===n).token=token;return LS.set('lm_internos',all)}const{error}=await this.sb.from('internos').update({token}).eq('numero',n);if(error)throw error},
+  async puntos(id){if(this.demo)return(LS.get('lm_recorrido',{})[id]||[]);const out=[];let from=0;for(;;){const{data,error}=await this.sb.from('recorrido').select('ts,lat,lng,precision,velocidad').eq('libreta_id',id).order('ts').range(from,from+999);if(error)throw error;out.push(...data.map(p=>({ts:p.ts,lat:p.lat,lng:p.lng,acc:p.precision,vel:p.velocidad})));if(data.length<1000)break;from+=1000}return out},
+  async delInterno(n){if(this.demo)return LS.set('lm_internos',LS.get('lm_internos',[]).filter(x=>x.numero!==n));const{error}=await this.sb.from('internos').delete().eq('numero',n);if(error)throw error}
+};
+
+function nuevoToken(){const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function qrSVG(text){if(!window.qrcode)return '<div style="width:120px;padding:8px;background:#fff;color:#000;font-size:11px">QR no disponible sin internet</div>';const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=2;let d='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}
+const qrURL=i=>APP_URL+'?q='+encodeURIComponent(i.token);
+function sticker(i){return `<div class="stk"><div style="text-align:center"><div class="t1">${esc(CONFIG.DEPENDENCIA.toUpperCase())}</div><div class="t2">MÓVIL</div><div class="int">INTERNO ${esc(i.numero)}</div></div>${qrSVG(qrURL(i))}<div class="t3">Escanear para iniciar el servicio<br><span style="font-weight:400;font-size:7.5pt">Libreta de Novedades del Móvil</span></div></div>`}
+async function imprimirQR(nums){const ints=S.ints.filter(i=>nums.includes(i.numero));if(!ints.length)return;$('#print').innerHTML=`<div style="padding:8mm">${ints.map(sticker).join('')}</div>`;await new Promise(r=>setTimeout(r,150));window.print()}
+async function regenerarQR(n){if(!confirm('Se genera un QR nuevo para el interno '+n+'. El QR pegado actualmente deja de funcionar y hay que pegar el nuevo. ¿Continuar?'))return;await API.regenerarQR(n);await cargar();render();toast('QR nuevo generado: imprimilo y pegalo en el móvil')}
+
+/* ---- Mapas (Leaflet + OpenStreetMap; sin internet dibuja el trazado solo) ---- */
+let LEAF=null;
+async function leaflet(){if(LEAF!==null)return LEAF;try{const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);await loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js');LEAF=window.L}catch(e){LEAF=false}return LEAF}
+function svgRuta(el,pts,marks=[]){
+  const all=[...pts,...marks];if(!all.length){el.innerHTML='<div class="empty">Sin recorrido registrado</div>';return}
+  const W=el.clientWidth||800,H=el.clientHeight||380,p=30;const la=all.map(x=>x.lat),lo=all.map(x=>x.lng);
+  let a0=Math.min(...la),a1=Math.max(...la),o0=Math.min(...lo),o1=Math.max(...lo);const k=Math.cos((a0+a1)/2*Math.PI/180);
+  const sw=Math.max((o1-o0)*k,1e-4),sh=Math.max(a1-a0,1e-4);const sc=Math.min((W-2*p)/sw,(H-2*p)/sh);
+  const X=x=>p+((x.lng-o0)*k)*sc+((W-2*p)-sw*sc)/2,Y=x=>H-p-(x.lat-a0)*sc-((H-2*p)-sh*sc)/2;
+  el.innerHTML=`<svg width="${W}" height="${H}" style="display:block"><defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#ffffff10"/></pattern></defs><rect width="100%" height="100%" fill="url(#g)"/>
+  ${pts.length>1?`<polyline points="${pts.map(x=>X(x)+','+Y(x)).join(' ')}" fill="none" stroke="#60a5fa" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:''}
+  ${marks.map(m=>`<circle cx="${X(m)}" cy="${Y(m)}" r="9" fill="${m.color}" stroke="#fff" stroke-width="3"/><text x="${X(m)+13}" y="${Y(m)+5}" fill="#e8eefc" font-size="13" font-weight="700" font-family="system-ui">${esc(m.label)}</text>`).join('')}
+  </svg><div style="position:absolute;right:10px;bottom:8px;font-size:11px;color:#93a3c4">Mapa base no disponible sin internet</div>`;
+}
+async function mapaRuta(el,pts,marks){
+  const L=await leaflet();if(!L)return svgRuta(el,pts,marks);
+  el.innerHTML='';const m=L.map(el,{zoomControl:true});L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);
+  const ll=pts.map(x=>[x.lat,x.lng]);let b=null;
+  if(ll.length>1){const pl=L.polyline(ll,{color:'#2563eb',weight:5}).addTo(m);b=pl.getBounds()}
+  marks.forEach(k=>{L.circleMarker([k.lat,k.lng],{radius:9,color:'#fff',weight:3,fillColor:k.color,fillOpacity:1}).addTo(m).bindTooltip(k.label,{permanent:!!k.fijo,direction:'right'});b=b?b.extend([k.lat,k.lng]):L.latLngBounds([[k.lat,k.lng],[k.lat,k.lng]])});
+  if(b)m.fitBounds(b.pad(.15),{maxZoom:16});else m.setView([-34.6,-58.4],11);
+  setTimeout(()=>m.invalidateSize(),200);return m;
+}
+
+/* ============ ESTADO ============ */
+const today=new Date();const hace7=new Date(Date.now()-6*864e5);
+const S={tab:'libretas',libs:[],pers:[],ints:[],sel:new Set(),f:{d1:fISO(hace7),d2:fISO(today),interno:'',estado:'',q:''},known:null};
+
+/* ============ HOJA IMPRIMIBLE ============ */
+const X=`<svg viewBox="0 0 10 10" preserveAspectRatio="none"><line x1="0.5" y1="9.5" x2="9.5" y2="0.5" stroke="#111" stroke-width="0.9"/><line x1="0.5" y1="0.5" x2="9.5" y2="9.5" stroke="#111" stroke-width="0.6"/></svg>`;
+function wrap(txt,n){const out=[];String(txt||'').split('\n').forEach(par=>{let line='';par.split(/\s+/).forEach(w=>{if(!w)return;if((line+' '+w).trim().length>n){if(line)out.push(line);line=w}else line=(line+' '+w).trim()});if(line)out.push(line)});return out}
+function lines(txt,min,first,n=88){const w=wrap(txt,n);const arr=[];let i=0;
+  if(first!==undefined){arr.push(`<div class="lbl"><span>${first}</span><div class="dl">${esc(w[0]||'')}</div></div>`);i=1}
+  const total=Math.max(min,w.length);for(;i<total;i++)arr.push(`<div class="dl">${esc(w[i]||'')}</div>`);return arr.join('')}
+const F=(val,cls='',cap='')=>`<span class="f ${cls}"${cap?` data-c="${esc(cap)}"`:''}>${esc(val)||'&nbsp;'}</span>`;
+function novTxt(n){if(!n)return '';return n.con?'Con novedad: '+(n.texto||''):'Sin novedad.'}
+function hoja(l){
+  const d=l.datos||{},ac=d.a_cargo||{},el=d.elementos||{},fin=d.fin||{},tj=d.tarjeta||{};
+  const [Y,M,D]=String(d.fecha||l.fecha||'').split('-');
+  const cargas=d.cargas||[],c0=cargas[0]||{};
+  const obs=[...cargas.slice(1).map(c=>`Hs. ${c.hora} con ${km(c.km)} Km se cargaron ${c.litros} lts de ${c.tipo} por $ ${money(c.importe)}, ticket factura tipo ${c.factura_tipo} Nº ${c.factura_nro||'-'}, posnet Nº ${c.posnet||'-'}.`),
+             ...(d.observaciones||[]).map(o=>`Hs. ${o.hora}: ${o.texto}.`)].join(' ');
+  const box=(k)=>{const si=el[k]!==false;return `<span class="bx">SI${si?'':X}</span><span class="bx">NO${si?X:''}</span>`};
+  const finNov=novTxt(fin.novedad);
+  return `<div class="hoja">
+  <div class="dep">${esc(CONFIG.DEPENDENCIA)}</div>
+  <div class="folio"><small>POLICÍA FEDERAL</small><small>FOLIO</small><b>${esc(l.folio??'')}</b></div>
+  <h1>LIBRETA DE NOVEDADES DEL MOVIL</h1>
+  <p class="ln">Servicio de hs. ${F(d.hs_desde,'w','(Horario del Servicio)')} a ${F(d.hs_hasta,'w')} del día ${F(D,'s')} mes de ${F(M?MESES[+M-1]:'','w')} de ${F(Y,'s')}.</p>
+  <p class="ln">a cargo del ${F([ac.jerarquia].filter(Boolean).join(' '),'w','(Jerarquía, L.P., Nombre y Apellido)')} L.P. ${F(ac.lp,'')} ${F(ac.nombre,'xw')}</p>
+  <p class="ln">Recibí interno Nº ${F(d.interno,'w')}, con ${F(km(d.km_inicial),'w','(litros de combustible)')} Km ${F(d.tanque_inicial,'w')} tanque de combustible, con los siguientes elementos de seguridad:<span class="cap">(tache lo que no corresponda)</span></p>
+  <div class="el">${ELEMENTOS.map(([k,t])=>`<div>${t} ${box(k)}</div>`).join('')}</div>
+  ${lines(novTxt(d.novedad_inicial),2,'Con / sin novedad',70)}
+  <p class="ln" style="margin-top:3mm">Hs. ${F(c0.hora,'')} con ${F(km(c0.km),'w')} Km. se cargaron ${F(c0.litros,'')} litros de combustible</p>
+  <p class="ln">${F(c0.tipo,'xw','(Nafta Súper/Premium/Gasoil/GNC/Otro)')} Por un importe de $ ${F(money(c0.importe),'xw')}, ticket factura Tipo</p>
+  <p class="ln">${F(c0.factura_tipo,'w cl','(colocar tipo de factura y su numeración)')} Nº ${F(c0.factura_nro,'w')} y cupón de autorización (posnet) Nº ${F(c0.posnet,'w')}.</p>
+  <div style="font-size:6.5pt;font-weight:bold;margin:3.5mm 0 0 28mm">(Colocar: si se inicia una comisión y las restantes cargas de combustible; o bien la radiación del vehículo, etc.)</div>
+  ${lines(obs,3,'Observaciones:',80)}
+  <p class="ln" style="margin-top:3mm">Hs. ${F(tj.hora,'')} entrego tarjeta de combustible Nº ${F((tj.numero||'').replace(/(\d{4})(?=\d)/g,'$1 '),'xw','(Numeración completa con sus 16 dígitos)')}</p>
+  <p class="ln">y los comprobantes de carga del Jefe de Servicio.</p>
+  <p class="ln">Hs. ${F(fin.hora,'')} finalizo el servicio con ${F(km(fin.km),'w')} Km y ${F(fin.tanque,'s')} tanque de</p>
+  ${lines(finNov,3,'combustible, con/ sin novedad',62)}
+  <div class="lbl"><div class="dl"></div><span>al</span><div class="dl">${esc(fin.al||'')}</div></div>
+  <div class="firmas">
+    <div><div class="acl">${esc(fin.al||'')}</div><div class="linea">Firma y Aclaración de quien recibe el interno</div></div>
+    <div><div class="acl">${esc([ac.jerarquia,ac.nombre].filter(Boolean).join(' '))}</div><div class="linea">Firma y Aclaración de quien entrega el interno</div></div>
+  </div>
+  <div class="pie"><span>Recorrido: ${km((+fin.km||0)-(+d.km_inicial||0))} km${+l.km_gps?' (GPS '+(+l.km_gps).toFixed(1)+' km)':''} · Litros cargados: ${cargas.reduce((s,c)=>s+(+c.litros||0),0)}</span><span>Folio ${esc(l.folio??'')} · ${l.estado==='finalizada'?'Cerrada':'En servicio'}</span></div>
+</div>`}
+
+async function imprimir(ids){
+  const libs=S.libs.filter(l=>ids.includes(l.id));if(!libs.length)return toast('Seleccioná al menos una libreta');
+  $('#print').innerHTML=libs.map(hoja).join('');
+  await new Promise(r=>setTimeout(r,150));window.print();
+  if(confirm('¿Marcar como impresa(s)?')){for(const l of libs){if(!l.impresa)await API.updLibreta(l.id,{impresa:true})}await cargar()}
+}
+
+/* ============ VISTAS ============ */
+function header(){return `<div class="top"><div class="logo">PFA</div><div><h1>Libretas de Novedades del Móvil</h1><p>Administración · ${esc(CONFIG.DEPENDENCIA)}</p></div><div class="sp"></div>
+<div class="tabs">${[['libretas','Libretas'],['mapa','Mapa en vivo'],['personal','Personal'],['internos','Internos']].map(([k,t])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';if(MV&&MV.remove){MV.remove();MV=null}$('#app').innerHTML='';render()">${t}</button>`).join('')}</div>
+<button class="btn sec" onclick="salir()">Salir</button></div>${API.demo?'<div class="demo">MODO DEMO — lee lo cargado en movil.html desde este mismo navegador. Configurá Supabase para usarlo en red.</div>':''}`}
+function vLogin(){$('#app').innerHTML=`<div class="login card"><div class="top"><div class="logo">PFA</div><div><h1>Administración</h1><p>Libretas de Novedades del Móvil</p></div></div>
+${API.demo?'<div class="demo">MODO DEMO — entrá con cualquier dato.</div>':''}
+<input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Contraseña" onkeydown="if(event.key==='Enter')entrar()"><div class="err" id="lerr"></div><button class="btn" onclick="entrar()">Ingresar</button>${API.demo?'':'<button class="btn sec" style="width:100%;margin-top:10px" onclick="linkMail()">Entrar con link al mail (sin contraseña)</button>'}</div>`}
+async function linkMail(){const em=$('#em').value.trim();if(!em){$('#lerr').textContent='Escribí tu email';return}const{error}=await API.sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});$('#lerr').textContent=error?'No se pudo enviar: '+error.message:'Listo: abrí el mail que te llegó y tocá el link para entrar.'}
+async function entrar(){$('#lerr').textContent='Verificando…';try{await API.login($('#em').value.trim(),$('#pw').value);await cargar();render();loop()}catch(e){$('#lerr').textContent=e.message}}
+async function salir(){await API.logout();vLogin()}
+
+function filtradas(){const f=S.f,q=f.q.toLowerCase();return S.libs.filter(l=>(!f.interno||l.interno===f.interno)&&(!f.estado||(f.estado==='impresa'?l.impresa:f.estado==='pendiente'?(l.estado==='finalizada'&&!l.impresa):l.estado===f.estado))&&(!q||JSON.stringify([l.lp,l.datos?.a_cargo?.nombre,l.folio,l.datos?.fin?.al]).toLowerCase().includes(q)))}
+function vLibretas(){
+  const L=filtradas();const hoyS=fISO(new Date());
+  const enServ=S.libs.filter(l=>l.estado==='en_servicio').length;
+  const hoyL=S.libs.filter(l=>l.fecha===hoyS);
+  const lts=hoyL.reduce((s,l)=>s+(l.datos?.cargas||[]).reduce((a,c)=>a+(+c.litros||0),0),0);
+  const imp=hoyL.reduce((s,l)=>s+(l.datos?.cargas||[]).reduce((a,c)=>a+(+c.importe||0),0),0);
+  const pend=S.libs.filter(l=>l.estado==='finalizada'&&!l.impresa).length;
+  const ints=[...new Set(S.libs.map(l=>l.interno).filter(Boolean))].sort();
+  const row=l=>{const d=l.datos||{},ac=d.a_cargo||{},fin=d.fin||{};const lt=(d.cargas||[]).reduce((s,c)=>s+(+c.litros||0),0);const nov=d.novedad_inicial?.con||fin.novedad?.con;
+    return `<tr><td><input type="checkbox" class="chk" ${S.sel.has(l.id)?'checked':''} onchange="tog('${l.id}',this.checked)"></td>
+    <td><b>${esc(l.folio)}</b></td><td>${esc((l.fecha||'').split('-').reverse().join('/'))}</td><td class="hide-sm">${esc(d.hs_desde)}–${esc(d.hs_hasta)}</td>
+    <td><b>${esc(l.interno)}</b></td><td>${esc(ac.jerarquia)} ${esc(ac.nombre)}<div class="muted" style="font-size:12px">L.P. ${esc(ac.lp)}</div></td>
+    <td class="hide-sm">${fin.km?km(fin.km-d.km_inicial)+' km':'—'}${+l.km_gps?`<div class="muted" style="font-size:12px">🛰 ${(+l.km_gps).toFixed(1)} km GPS</div>`:''}</td><td class="hide-sm">${lt?lt+' lts':'—'}</td>
+    <td>${l.estado==='en_servicio'?'<span class="badge b-on">En servicio</span>':l.impresa?'<span class="badge b-imp">Impresa</span>':'<span class="badge b-fin">Para imprimir</span>'} ${nov?'<span class="badge b-nov">Novedad</span>':''}</td>
+    <td style="white-space:nowrap"><button class="btn sm sec" onclick="ver('${l.id}')">Ver</button> <button class="btn sm" onclick="imprimir(['${l.id}'])">Imprimir</button></td></tr>`};
+  return header()+`<div class="stats">
+  <div class="stat"><span>Móviles en servicio</span><b>${enServ}</b></div>
+  <div class="stat"><span>Para imprimir</span><b>${pend}</b></div>
+  <div class="stat"><span>Litros cargados hoy</span><b>${lts.toLocaleString('es-AR')}</b></div>
+  <div class="stat"><span>Importe combustible hoy</span><b>$ ${money(imp)}</b></div></div>
+  <div class="card"><div class="filters">
+   <div><label>Desde</label><input type="date" value="${S.f.d1}" onchange="S.f.d1=this.value;cargar().then(render)"></div>
+   <div><label>Hasta</label><input type="date" value="${S.f.d2}" onchange="S.f.d2=this.value;cargar().then(render)"></div>
+   <div><label>Interno</label><select onchange="S.f.interno=this.value;render()"><option value="">Todos</option>${ints.map(i=>`<option ${S.f.interno===i?'selected':''}>${esc(i)}</option>`).join('')}</select></div>
+   <div><label>Estado</label><select onchange="S.f.estado=this.value;render()">${[['','Todos'],['en_servicio','En servicio'],['pendiente','Para imprimir'],['impresa','Impresas']].map(([v,t])=>`<option value="${v}" ${S.f.estado===v?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div style="flex:1;min-width:160px"><label>Buscar</label><input placeholder="Nombre, L.P. o folio" value="${esc(S.f.q)}" oninput="S.f.q=this.value;clearTimeout(window._t);window._t=setTimeout(render,300)"></div>
+   <button class="btn sec" onclick="cargar().then(render)">↻ Actualizar</button>
+   <button class="btn ok" onclick="imprimir([...S.sel])">🖨 Imprimir seleccionadas (${S.sel.size})</button>
+  </div></div>
+  <div class="card" style="padding:6px 10px">${L.length?`<table><thead><tr><th><input type="checkbox" class="chk" onchange="todas(this.checked)"></th><th>Folio</th><th>Fecha</th><th class="hide-sm">Horario</th><th>Interno</th><th>A cargo</th><th class="hide-sm">Recorrido</th><th class="hide-sm">Combustible</th><th>Estado</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table>`:'<div class="empty">No hay libretas en este período.</div>'}</div>`;
+}
+function tog(id,on){on?S.sel.add(id):S.sel.delete(id);render()}
+function todas(on){filtradas().forEach(l=>on?S.sel.add(l.id):S.sel.delete(l.id));render()}
+function ver(id){
+  const l=S.libs.find(x=>x.id===id);
+  $('#modal').innerHTML=`<div class="modal" onclick="if(event.target===this)cerrar()"><div class="box"><div class="bar"><b style="font-size:16px">Folio ${esc(l.folio)} · Interno ${esc(l.interno)}</b><div class="sp"></div>
+  <button class="btn" onclick="imprimir(['${l.id}'])">🖨 Imprimir</button>
+  ${l.estado==='finalizada'?`<button class="btn sec" onclick="reabrir('${l.id}')">Reabrir para corrección</button>`:''}
+  ${l.impresa?`<button class="btn sec" onclick="API.updLibreta('${l.id}',{impresa:false}).then(cargar).then(()=>{cerrar();render()})">Desmarcar impresa</button>`:''}
+  <button class="btn sec" onclick="cerrar()">Cerrar</button></div>
+  <div class="sec-t">🛰 Recorrido del móvil</div><div id="gst" class="gstats"></div><div class="mapbox" id="mruta"></div>
+  <div class="sec-t">📄 Libreta</div><div class="preview">${hoja(l)}</div></div></div>`;
+  verRuta(l);
+}
+async function verRuta(l){
+  const el=$('#mruta');el.innerHTML='<div class="empty">Cargando recorrido…</div>';
+  let pts=[];try{pts=await API.puntos(l.id)}catch(e){}
+  const d=l.datos||{};let k=0,vmax=0;for(let i=1;i<pts.length;i++)k+=distKmA(pts[i-1],pts[i]);pts.forEach(p=>vmax=Math.max(vmax,+p.vel||0));
+  const hh=t=>t?new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}):'—';
+  $('#gst').innerHTML=`<div><span>Km GPS</span><b>${k.toFixed(1)}</b></div><div><span>Km odómetro</span><b>${d.fin?.km?km(d.fin.km-d.km_inicial):'—'}</b></div><div><span>Puntos</span><b>${pts.length}</b></div><div><span>Primer punto</span><b>${hh(pts[0]?.ts)}</b></div><div><span>Último punto</span><b>${hh(pts[pts.length-1]?.ts)}</b></div><div><span>Vel. máx.</span><b>${vmax?Math.round(vmax)+' km/h':'—'}</b></div>`;
+  const marks=[];if(pts[0])marks.push({...pts[0],color:'#22c55e',label:'Inicio '+hh(pts[0].ts),fijo:1});
+  (d.cargas||[]).filter(c=>c.pos).forEach(c=>marks.push({...c.pos,color:'#f59e0b',label:'⛽ '+c.hora+' · '+c.litros+' lts'}));
+  (d.observaciones||[]).filter(o=>o.pos).forEach(o=>marks.push({...o.pos,color:'#a855f7',label:'📝 '+o.hora+' · '+o.texto}));
+  if(pts.length>1)marks.push({...pts[pts.length-1],color:l.estado==='finalizada'?'#ef4444':'#3b82f6',label:(l.estado==='finalizada'?'Fin ':'Ahora ')+hh(pts[pts.length-1].ts),fijo:1});
+  if(!pts.length&&!marks.length){el.innerHTML='<div class="empty">Sin recorrido registrado (el GPS del celular no estuvo activo).</div>';return}
+  await mapaRuta(el,pts,marks);
+}
+function distKmA(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+/* ---- Mapa en vivo ---- */
+function vMapa(){return header()+`<div class="card" style="padding:12px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><b>Móviles en servicio · última posición</b><span class="muted" id="mvinfo"></span><div class="sp"></div><button class="btn sm sec" onclick="cargar().then(pintarMapa)">↻ Actualizar</button></div><div class="mapbox big" id="mapvivo"></div></div>`}
+let MV=null;
+async function pintarMapa(){
+  const act=S.libs.filter(l=>l.estado==='en_servicio');const con=act.filter(l=>l.ult_lat!=null);
+  const hh=t=>t?new Date(t).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit',hour12:false}):'';
+  $('#mvinfo').textContent=`${act.length} en servicio · ${con.length} con GPS · actualiza cada 20 s`;
+  const marks=con.map(l=>({lat:l.ult_lat,lng:l.ult_lng,color:'#3b82f6',label:`Interno ${l.interno} · ${l.datos?.a_cargo?.nombre||''} · ${hh(l.ult_ts)}`,fijo:1}));
+  const el=$('#mapvivo');if(MV&&MV.remove){MV.remove();MV=null}
+  if(!marks.length){el.innerHTML='<div class="empty">No hay móviles en servicio con GPS activo.</div>';return}
+  MV=await mapaRuta(el,[],marks);
+}
+function cerrar(){$('#modal').innerHTML=''}
+async function reabrir(id){if(!confirm('La libreta vuelve a "En servicio" y el efectivo puede corregirla desde la app. ¿Continuar?'))return;await API.updLibreta(id,{estado:'en_servicio'});await cargar();cerrar();render();toast('Libreta reabierta')}
+
+function vPersonal(){
+  return header()+`<div class="card"><h3 style="margin-top:0">Alta / modificación de personal</h3><div class="filters">
+  <div><label>L.P.</label><input id="p_lp" style="width:100px"></div>
+  <div><label>Jerarquía</label><select id="p_jer">${['Agente','Cabo','Cabo 1°','Sargento','Sargento 1°','Suboficial Escribiente','Suboficial Auxiliar','Suboficial Mayor','Ayudante','Subinspector','Inspector','Principal','Subcomisario','Comisario'].map(j=>`<option>${j}</option>`).join('')}</select></div>
+  <div style="flex:1;min-width:200px"><label>Apellido y nombre</label><input id="p_nom" placeholder="APELLIDO Nombre"></div>
+  <div><label>PIN (4 a 6 números)</label><input id="p_pin" inputmode="numeric" style="width:120px" placeholder="Dejar vacío = no cambia"></div>
+  <button class="btn" onclick="guardarPersona()">Guardar</button></div>
+  <p class="muted" style="margin-bottom:0">Cada efectivo entra a la app con su L.P. y este PIN. Para cambiar el PIN, cargá el mismo L.P. con el PIN nuevo.</p></div>
+  <div class="card" style="padding:6px 10px"><table><thead><tr><th>L.P.</th><th>Jerarquía</th><th>Apellido y nombre</th><th>PIN</th><th>Estado</th><th></th></tr></thead><tbody>
+  ${S.pers.map(p=>`<tr><td><b>${esc(p.lp)}</b></td><td>${esc(p.jerarquia)}</td><td>${esc(p.nombre)}</td><td>${p.tiene_pin?'✓ asignado':'<span class="badge b-nov">sin PIN</span>'}</td>
+  <td>${p.activo?'<span class="badge b-fin">Activo</span>':'<span class="badge b-on">Inactivo</span>'}</td>
+  <td style="white-space:nowrap"><button class="btn sm sec" onclick="editPersona('${esc(p.lp)}')">Editar</button> <button class="btn sm ${p.activo?'er':'ok'}" onclick="activo('${esc(p.lp)}',${!p.activo})">${p.activo?'Dar de baja':'Activar'}</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sin personal cargado</td></tr>'}
+  </tbody></table></div>`;
+}
+function editPersona(lp){const p=S.pers.find(x=>x.lp===lp);$('#p_lp').value=p.lp;$('#p_jer').value=p.jerarquia;$('#p_nom').value=p.nombre;$('#p_pin').focus()}
+async function guardarPersona(){const p={lp:$('#p_lp').value.trim(),jerarquia:$('#p_jer').value,nombre:$('#p_nom').value.trim(),activo:true};const pin=$('#p_pin').value.trim();
+  if(!p.lp||!p.nombre)return toast('Completá L.P. y nombre');if(pin&&!/^\d{4,6}$/.test(pin))return toast('El PIN debe ser de 4 a 6 números');
+  const ex=S.pers.find(x=>x.lp===p.lp);if(!ex&&!pin)return toast('Asigná un PIN para el alta');if(ex)p.activo=ex.activo;
+  try{await API.savePersona(p,pin);await cargar();render();toast('Guardado')}catch(e){toast(e.message)}}
+async function activo(lp,on){const p=S.pers.find(x=>x.lp===lp);await API.savePersona({lp:p.lp,jerarquia:p.jerarquia,nombre:p.nombre,activo:on});await cargar();render()}
+
+function vInternos(){
+  return header()+`<div class="card"><h3 style="margin-top:0">Móviles (internos)</h3><div class="filters">
+  <div><label>Interno Nº</label><input id="i_n" style="width:120px"></div><div style="flex:1"><label>Descripción</label><input id="i_d" placeholder="Ej: Patrullero Toyota Etios, dominio AB123CD"></div>
+  <button class="btn" onclick="guardarInterno()">Agregar</button></div></div>
+  <div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:260px"><b>QR del móvil</b><div class="muted">Cada interno tiene su QR. El personal tiene que escanearlo antes de ingresar con L.P. y PIN. Imprimilo y pegalo dentro del móvil. Si un QR se filtra o se pierde, generá uno nuevo y el anterior deja de funcionar.</div></div><button class="btn ok" onclick="imprimirQR(S.ints.map(i=>i.numero))">🖨 Imprimir todos los QR</button></div>
+  <div class="card" style="padding:6px 10px"><table><thead><tr><th>QR</th><th>Interno</th><th>Descripción</th><th></th></tr></thead><tbody>
+  ${S.ints.map(i=>`<tr><td class="qrmini">${i.token?qrSVG(qrURL(i)):''}</td><td><b>${esc(i.numero)}</b></td><td>${esc(i.descripcion)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm" onclick="imprimirQR(['${esc(i.numero)}'])">🖨 Imprimir QR</button> <button class="btn sm sec" onclick="regenerarQR('${esc(i.numero)}')">Generar QR nuevo</button> <button class="btn sm er" onclick="borrarInterno('${esc(i.numero)}')">Quitar</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Sin internos</td></tr>'}
+  </tbody></table><p class="muted" style="font-size:12px">El QR abre: ${esc(APP_URL)}</p></div>`;
+}
+async function guardarInterno(){const i={numero:$('#i_n').value.trim(),descripcion:$('#i_d').value.trim(),activo:true};if(!i.numero)return toast('Poné el número de interno');try{await API.saveInterno(i);await cargar();render()}catch(e){toast(e.message)}}
+async function borrarInterno(n){if(!confirm('¿Quitar el interno '+n+'?'))return;await API.delInterno(n);await cargar();render()}
+
+function render(){if(S.tab==='mapa'){if(!$('#mapvivo'))$('#app').innerHTML=vMapa();return pintarMapa()}$('#app').innerHTML=S.tab==='personal'?vPersonal():S.tab==='internos'?vInternos():vLibretas()}
+
+async function cargar(){
+  try{
+    const [libs,pers,ints]=await Promise.all([API.libretas(S.f.d1,S.f.d2),API.personal(),API.internos()]);
+    if(S.known){const nuevas=libs.filter(l=>l.estado==='finalizada'&&!S.known.has(l.id+l.estado));if(nuevas.length)toast(`📥 ${nuevas.length} libreta(s) nueva(s) para imprimir`)}
+    S.known=new Set(libs.map(l=>l.id+l.estado));S.libs=libs;S.pers=pers;S.ints=ints;
+  }catch(e){toast('Error: '+(e.message||e))}
+}
+function loop(){setInterval(async()=>{if($('#modal').innerHTML||document.activeElement?.tagName==='INPUT')return;await cargar();if(S.tab==='libretas')render();if(S.tab==='mapa')pintarMapa()},20000)}
+addEventListener('storage',e=>{if(API.demo&&e.key==='lm_libretas'){cargar().then(()=>{if(S.tab==='libretas'&&!$('#modal').innerHTML)render()})}});
+
+(async()=>{try{await API.init();if(await API.session()){await cargar();render();loop()}else vLogin()}catch(e){$('#app').innerHTML=`<div class="card">${esc(e.message)}</div>`}})();
+</script>
+</body>
+</html>

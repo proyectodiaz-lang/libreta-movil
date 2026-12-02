@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Libreta del Móvil</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#070d1a;--card:rgba(255,255,255,.055);--bd:rgba(255,255,255,.11);--tx:#e8eefc;--mu:#93a3c4;--ac:#3b82f6;--ac2:#60a5fa;--ok:#22c55e;--wa:#f59e0b;--er:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 0% -10%,#1e3a8a66,transparent 60%),radial-gradient(700px 500px at 110% 5%,#0369a144,transparent 60%),var(--bg);background-attachment:fixed;color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+#app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1d4ed8,#0ea5e9);display:grid;place-items:center;font-weight:800;font-size:13px;box-shadow:0 6px 20px #1d4ed855}
+.top h1{font-size:16px;margin:0}.top p{margin:0;color:var(--mu);font-size:12px}
+.top .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card h2{font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:22px;height:22px;border-radius:7px;background:#1d4ed8;font-size:12px;display:grid;place-items:center}
+label{display:block;font-size:12px;color:var(--mu);margin:10px 0 5px;font-weight:600;letter-spacing:.2px}
+input,select,textarea{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--bd);color:var(--tx);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--ac2);box-shadow:0 0 0 3px #3b82f633}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:700;font-size:15px;color:#fff;background:linear-gradient(135deg,#2563eb,#1d4ed8);box-shadow:0 8px 24px #1d4ed855;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--bd)}
+.btn.ok{background:linear-gradient(135deg,#16a34a,#15803d);box-shadow:0 8px 24px #16a34a44}
+.btn.wa{background:linear-gradient(135deg,#d97706,#b45309);box-shadow:0 8px 24px #d9770644}
+.btn.sm{padding:10px;font-size:13px;border-radius:11px}
+.btn+.btn{margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 12px;text-align:center;color:var(--tx);font:inherit;font-weight:700;cursor:pointer}
+.tile .ic{font-size:26px;display:block;margin-bottom:6px}.tile small{display:block;color:var(--mu);font-weight:500;font-size:11px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{flex:1 0 auto;min-width:52px;padding:10px 12px;border-radius:11px;border:1px solid var(--bd);background:rgba(0,0,0,.2);color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
+.chips button.on{background:#1d4ed8;border-color:#3b82f6}
+.chips.sn button.on[data-v="NO"]{background:#b91c1c;border-color:#ef4444}
+.chips.sn button.on[data-v="SI"]{background:#15803d;border-color:#22c55e}
+.elem{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--bd)}
+.elem:last-child{border:0}.elem .chips{flex:0 0 130px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--bd);font-size:14px}
+.kv:last-child{border:0}.kv span:first-child{color:var(--mu)}.kv span:last-child{text-align:right;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--bd)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}.dot.wa{background:var(--wa)}.dot.er{background:var(--er)}
+.hero{background:linear-gradient(135deg,#1e3a8acc,#0c4a6ecc);border-color:#3b82f655}
+.hero .big{font-size:28px;font-weight:800;letter-spacing:.5px}
+.muted{color:var(--mu);font-size:13px}
+.list .it{padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}.list .it:last-child{border:0}
+.list .it b{color:var(--ac2)}
+.back{background:none;border:0;color:var(--ac2);font:inherit;font-weight:600;padding:6px 0;margin-bottom:6px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#111827ee;border:1px solid var(--bd);padding:12px 18px;border-radius:14px;font-weight:600;z-index:9;max-width:90%;text-align:center}
+.toast.er{border-color:var(--er)}
+.center{text-align:center}
+.okbig{font-size:64px;margin:10px 0}
+.demo{background:#f59e0b22;border:1px solid #f59e0b66;color:#fcd34d;padding:8px 12px;border-radius:12px;font-size:12px;margin-bottom:12px}
+.err{color:#fca5a5;font-size:13px;margin-top:8px;min-height:18px}
+.hide{display:none}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:3/4;margin:12px 0;display:none}
+.cam.on{display:block}.cam video{width:100%;height:100%;object-fit:cover}
+.cam .frame{position:absolute;inset:18%;border:3px solid #60a5fa;border-radius:18px;box-shadow:0 0 0 999px #0008}
+.qrbig{font-size:70px;text-align:center;margin:6px 0}
+.ok-qr{display:flex;align-items:center;gap:12px;background:#16a34a22;border:1px solid #22c55e66;border-radius:14px;padding:12px;margin-bottom:12px}
+.ok-qr b{font-size:18px}.ok-qr .sp{flex:1}
+.gps{display:flex;align-items:center;gap:12px}
+.gps .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:#0ea5e922;border:1px solid #0ea5e966}
+.gps b{display:block}
+.ro{background:rgba(255,255,255,.04);border:1px dashed var(--bd);border-radius:12px;padding:12px;font-size:18px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script>
+/* ============ CONFIGURACIÓN ============
+   Dejar vacío SUPABASE_URL para usar MODO DEMO (guarda en este dispositivo). */
+const CONFIG = Object.assign({
+  SUPABASE_URL: '',
+  SUPABASE_ANON_KEY: '',
+  DEPENDENCIA: 'Policía Federal Argentina',
+  QR_VALIDEZ_MIN: 10,        // minutos que dura el escaneo para poder ingresar
+  GPS_METROS: 25,            // guarda un punto cada X metros...
+  GPS_SEGUNDOS: 60           // ...o cada X segundos aunque esté detenido
+}, window.LM_CONFIG||{});
+/* ====================================== */
+
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const TANQUE=['Reserva','1/4','1/2','3/4','4/4'];
+const COMB=['Nafta Súper','Premium','Gasoil','GNC','Otro'];
+const ELEMENTOS=[['rueda_auxilio','Rueda de auxilio'],['llave_rueda','Llave de rueda'],['baliza','Baliza triángulo'],['matafuego','Matafuego'],['criquet','Criquet'],['botiquin','Botiquín']];
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ahora=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const km=v=>v===''||v==null?'—':Number(v).toLocaleString('es-AR');
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:(r&3|8)).toString(16)}));
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+function toast(m,er){const t=document.createElement('div');t.className='toast'+(er?' er':'');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('Sin conexión para cargar el sistema'));document.head.appendChild(s)})}
+function distKm(a,b){const R=6371,r=x=>x*Math.PI/180;const dLa=r(b.lat-a.lat),dLo=r(b.lng-a.lng);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+
+/* ============ BACKEND (Supabase o Demo) ============ */
+function demoSeed(){
+  if(!LS.get('lm_personal'))LS.set('lm_personal',[{lp:'2373',jerarquia:'Agente',nombre:'GÓMEZ Martín',pin:'1234',activo:true},{lp:'1001',jerarquia:'Cabo',nombre:'PÉREZ Juan',pin:'1234',activo:true}]);
+  if(!LS.get('lm_internos'))LS.set('lm_internos',[{numero:'1485',descripcion:'Patrullero',activo:true,token:'demo1485a7f3c2'},{numero:'1490',descripcion:'Camioneta',activo:true,token:'demo1490b8e4d1'}]);
+  if(!LS.get('lm_libretas'))LS.set('lm_libretas',[]);
+}
+function demoQR(tk){const i=LS.get('lm_internos',[]).find(x=>x.token===tk&&x.activo);if(!i)throw new Error('QR no válido. Escaneá el QR pegado en el móvil');return i}
+function demoPin(lp,pin){const p=LS.get('lm_personal',[]).find(x=>x.lp===lp&&x.activo);if(!p||p.pin!==pin)throw new Error('LP o PIN incorrecto');return p}
+const API={
+  demo:!CONFIG.SUPABASE_URL,sb:null,
+  async init(){if(this.demo){demoSeed();return}await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');this.sb=supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY)},
+  async rpc(fn,args){if(!this.sb)await this.init();const{data,error}=await this.sb.rpc(fn,args);if(error)throw new Error(error.message);return data},
+  async qr(tk){if(this.demo){const i=demoQR(tk);return{numero:i.numero,descripcion:i.descripcion}}return this.rpc('movil_qr',{p_token:tk})},
+  async login(tk,lp,pin){
+    if(this.demo){const i=demoQR(tk),p=demoPin(lp,pin);
+      return{persona:{lp:p.lp,jerarquia:p.jerarquia,nombre:p.nombre},interno:{numero:i.numero,descripcion:i.descripcion},abiertas:LS.get('lm_libretas',[]).filter(l=>l.lp===lp&&l.interno===i.numero&&l.estado==='en_servicio')}}
+    return this.rpc('movil_login',{p_token:tk,p_lp:lp,p_pin:pin});
+  },
+  async guardar(tk,lp,pin,lib){
+    if(this.demo){
+      const i=demoQR(tk);demoPin(lp,pin);lib.datos.interno=i.numero;
+      const all=LS.get('lm_libretas',[]);let ex=all.find(l=>l.id===lib.id);const now=new Date().toISOString();
+      if(ex){if(ex.lp!==lp||ex.interno!==i.numero)throw new Error('No autorizado');if(ex.estado==='finalizada')return{folio:ex.folio};Object.assign(ex,{datos:lib.datos,estado:lib.estado,fecha:lib.datos.fecha,actualizado:now})}
+      else{const folio=all.reduce((m,l)=>Math.max(m,l.folio||0),0)+1;ex={id:lib.id,folio,lp,interno:i.numero,fecha:lib.datos.fecha,estado:lib.estado,datos:lib.datos,impresa:false,km_gps:0,creado:now,actualizado:now};all.push(ex)}
+      LS.set('lm_libretas',all);return{folio:ex.folio};
+    }
+    return this.rpc('movil_guardar',{p_token:tk,p_lp:lp,p_pin:pin,p_id:lib.id,p_datos:lib.datos,p_estado:lib.estado});
+  },
+  async puntos(tk,lp,pin,id,pts){
+    if(this.demo){
+      demoQR(tk);demoPin(lp,pin);const all=LS.get('lm_libretas',[]);const l=all.find(x=>x.id===id);if(!l)throw new Error('Libreta inexistente');
+      const rec=LS.get('lm_recorrido',{});const arr=rec[id]||[];const vistos=new Set(arr.map(p=>p.ts));pts.forEach(p=>{if(!vistos.has(p.ts))arr.push(p)});arr.sort((a,b)=>a.ts<b.ts?-1:1);rec[id]=arr;LS.set('lm_recorrido',rec);
+      let k=0;for(let j=1;j<arr.length;j++)k+=distKm(arr[j-1],arr[j]);const u=arr[arr.length-1];Object.assign(l,{km_gps:+k.toFixed(2),ult_lat:u.lat,ult_lng:u.lng,ult_ts:u.ts});LS.set('lm_libretas',all);return{insertados:pts.length};
+    }
+    return this.rpc('movil_puntos',{p_token:tk,p_lp:lp,p_pin:pin,p_id:id,p_puntos:pts});
+  }
+};
+
+/* ============ ESTADO ============ */
+const S={user:LS.get('lm_user',null),qr:LS.get('lm_qr',null),syncing:false,lastErr:'',stream:null};
+const getA=()=>LS.get('lm_actual',null);
+const setA=a=>{a?LS.set('lm_actual',a):LS.del('lm_actual')};
+function saveLocal(lib){setA({lib,pendiente:true});sync()}
+function cerrarSesion(){S.user=null;S.qr=null;LS.del('lm_user');LS.del('lm_qr')}
+
+/* QR que llega por la cámara nativa del teléfono: movil.html?q=TOKEN */
+(()=>{const q=new URLSearchParams(location.search).get('q');if(q){if(!S.user){S.qr={token:q,escaneado:Date.now()};LS.set('lm_qr',S.qr)}history.replaceState(null,'',location.pathname)}})();
+
+/* ============ GPS / RECORRIDO ============ */
+const GPS={watch:null,lock:null,estado:'apagado',err:''};
+function gpsInfo(){return LS.get('lm_gps',{id:null,n:0,km:0,last:null})}
+function gpsStart(){
+  const a=getA();if(!a||a.lib.estado!=='en_servicio'||GPS.watch!==null)return;
+  if(!navigator.geolocation){GPS.estado='sin GPS';return renderGps()}
+  GPS.estado='buscando señal';renderGps();
+  GPS.watch=navigator.geolocation.watchPosition(p=>{
+    const a=getA();if(!a||a.lib.estado!=='en_servicio')return;
+    const pt={ts:new Date(p.timestamp||Date.now()).toISOString(),lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy||0),vel:p.coords.speed!=null?+(p.coords.speed*3.6).toFixed(1):null};
+    GPS.err='';
+    if(pt.acc>150){GPS.estado='señal débil';return renderGps()}
+    GPS.estado='activo';
+    const g=gpsInfo();if(g.id!==a.lib.id){g.id=a.lib.id;g.n=0;g.km=0;g.last=null}
+    if(g.last){const d=distKm(g.last,pt),dt=Date.parse(pt.ts)-Date.parse(g.last.ts);if(d*1000<CONFIG.GPS_METROS&&dt<CONFIG.GPS_SEGUNDOS*1000)return renderGps();g.km+=d}
+    g.n++;g.last=pt;LS.set('lm_gps',g);
+    const buf=LS.get('lm_puntos',[]);buf.push({...pt,libreta_id:a.lib.id});LS.set('lm_puntos',buf);
+    if(!a.lib.datos.pos_inicio){a.lib.datos.pos_inicio={lat:pt.lat,lng:pt.lng,ts:pt.ts};setA({...a,pendiente:true})}
+    renderGps();if(buf.length>=10)sync();
+  },e=>{GPS.estado='error';GPS.err=e.code===1?'Permiso de ubicación denegado. Activalo en el navegador.':'No se pudo obtener la ubicación';renderGps()},
+  {enableHighAccuracy:true,maximumAge:5000,timeout:30000});
+  wake();
+}
+function gpsStop(){if(GPS.watch!==null)navigator.geolocation.clearWatch(GPS.watch);GPS.watch=null;GPS.estado='apagado';try{GPS.lock&&GPS.lock.release()}catch(e){}GPS.lock=null}
+async function wake(){try{if(GPS.watch!==null&&'wakeLock' in navigator&&!GPS.lock&&document.visibilityState==='visible'){GPS.lock=await navigator.wakeLock.request('screen');GPS.lock.addEventListener('release',()=>GPS.lock=null)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();sync()}});
+function gpsCard(){
+  const g=gpsInfo(),a=getA();const n=g.id===a?.lib.id?g.n:0,k=g.id===a?.lib.id?g.km:0;
+  const col=GPS.estado==='activo'?'':GPS.estado==='error'?'er':'wa';
+  return `<div class="card gps" id="gpscard"><div class="ic">🛰️</div><div style="flex:1"><b>Recorrido del móvil</b><span class="muted"><i class="dot ${col}" style="display:inline-block;margin-right:6px"></i>GPS ${esc(GPS.estado)} · ${k.toFixed(1)} km · ${n} puntos</span>${GPS.err?`<div class="err">${esc(GPS.err)}</div>`:''}</div>${GPS.watch===null?`<button class="btn sm" style="width:auto" onclick="gpsStart()">Activar</button>`:''}</div>`;
+}
+function renderGps(){const el=$('#gpscard');if(el)el.outerHTML=gpsCard();renderStatus()}
+async function flushPuntos(){
+  const buf=LS.get('lm_puntos',[]);if(!buf.length)return;
+  const ids=[...new Set(buf.map(p=>p.libreta_id))];
+  for(const id of ids){
+    const pts=buf.filter(p=>p.libreta_id===id).slice(0,500).map(({libreta_id,...p})=>p);
+    await API.puntos(S.qr.token,S.user.lp,S.user.pin,id,pts);
+    const env=new Set(pts.map(p=>id+p.ts));LS.set('lm_puntos',LS.get('lm_puntos',[]).filter(p=>!env.has(p.libreta_id+p.ts)));
+  }
+}
+
+/* ============ SINCRONIZACIÓN ============ */
+async function sync(){
+  if(S.syncing||!S.user||!S.qr)return;S.syncing=true;
+  try{
+    const a=getA();
+    if(a&&a.pendiente){const r=await API.guardar(S.qr.token,S.user.lp,S.user.pin,a.lib);const b=getA();if(b&&b.lib.id===a.lib.id){b.lib.folio=r.folio;if(JSON.stringify(b.lib)===JSON.stringify({...a.lib,folio:r.folio}))b.pendiente=false;setA(b)}}
+    await flushPuntos();
+    const c=getA();
+    if(c&&c.lib.estado==='finalizada'&&!c.pendiente&&!LS.get('lm_puntos',[]).length){
+      LS.set('lm_ultimo',{folio:c.lib.folio,interno:c.lib.datos.interno,km_gps:gpsInfo().km});
+      setA(null);LS.del('lm_gps');gpsStop();cerrarSesion();S.syncing=false;return go('ok');
+    }
+    S.lastErr='';
+  }catch(e){S.lastErr=e.message;if(/PIN incorrecto|No autorizado|QR no válido/.test(e.message))toast(e.message,1)}
+  S.syncing=false;renderStatus();
+  if(getA()?.pendiente&&!S.lastErr)setTimeout(sync,500);
+}
+addEventListener('online',sync);setInterval(sync,30000);
+
+/* ============ UI ============ */
+function chips(name,opts,val,cls=''){return `<div class="chips ${cls}" data-name="${name}" data-value="${esc(val??'')}">${opts.map(o=>`<button type="button" data-v="${esc(o)}" class="${o===val?'on':''}">${esc(o)}</button>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.chips[data-name] button');if(!b)return;const c=b.parentElement;c.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');c.dataset.value=b.dataset.v});
+const chipVal=n=>document.querySelector(`.chips[data-name="${n}"]`)?.dataset.value||'';
+const v=id=>(document.getElementById(id)?.value||'').trim();
+
+function header(){
+  return `<div class="top"><div class="logo">PFA</div><div><h1>Libreta del Móvil</h1><p>${esc(CONFIG.DEPENDENCIA)}</p></div><div class="sp"></div>${S.user?`<span id="st"></span>`:''}</div>${API.demo?'<div class="demo">MODO DEMO — los datos quedan en este dispositivo. Configurá Supabase para usarlo en red.</div>':''}`;
+}
+function renderStatus(){
+  const el=$('#st');if(!el)return;const a=getA();const pts=LS.get('lm_puntos',[]).length;
+  if((a&&a.pendiente)||pts>20)el.innerHTML=`<span class="pill"><i class="dot ${S.lastErr?'er':'wa'}"></i>${S.lastErr?'Sin señal':'Enviando…'}</span>`;
+  else el.innerHTML=`<span class="pill"><i class="dot"></i>Al día</span>`;
+}
+let VIEW='home';
+function go(view){VIEW=view;render();scrollTo(0,0)}
+function render(){
+  const app=$('#app');
+  if(VIEW==='ok'){app.innerHTML=header()+vOk();return}
+  if(!S.user){app.innerHTML=header()+(qrVigente()?vLogin():vScan());return}
+  const a=getA();
+  const views={home:vHome,recibir:vRecibir,carga:vCarga,obs:vObs,finalizar:vFinalizar,ver:vVer};
+  app.innerHTML=header()+(views[VIEW]||vHome)(a);renderStatus();
+}
+
+/* ---- Paso 1: escanear QR del móvil ---- */
+const qrVigente=()=>S.qr&&S.qr.escaneado&&(Date.now()-S.qr.escaneado)<CONFIG.QR_VALIDEZ_MIN*60000;
+function vScan(){
+  const demoBtns=API.demo?`<p class="muted center" style="margin:14px 0 8px">Demo — simular el QR pegado en:</p><div class="grid2">${LS.get('lm_internos',[]).filter(i=>i.activo).map(i=>`<button class="tile" onclick="onQR('${esc(i.token)}')"><span class="ic">🚓</span>Interno ${esc(i.numero)}</button>`).join('')}</div>`:'';
+  return `<div class="card center"><div class="qrbig">📷</div><h2 style="justify-content:center;font-size:18px">Escaneá el QR del móvil</h2>
+  <p class="muted">Para iniciar, escaneá el código QR que está pegado en el móvil. Sin el QR no se puede ingresar.</p>
+  <div class="cam" id="cam"></div><div class="err" id="serr"></div>
+  <button class="btn" id="btncam" onclick="abrirCamara()">Abrir cámara y escanear</button>
+  <p class="muted" style="margin-top:12px;font-size:12px">También podés escanearlo con la cámara del teléfono: se abre esta app con el móvil ya identificado.</p>
+  ${demoBtns}</div>`;
+}
+function tokenDe(t){t=String(t||'').trim();try{const u=new URL(t);return u.searchParams.get('q')}catch(e){return /^[a-z0-9]{8,64}$/i.test(t)?t:null}}
+async function abrirCamara(){
+  const box=$('#cam');box.classList.add('on');box.innerHTML='<video playsinline muted autoplay></video><div class="frame"></div>';$('#btncam').classList.add('hide');
+  const video=box.querySelector('video');
+  try{S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})}
+  catch(e){cerrarCamara();$('#serr').textContent='No se pudo abrir la cámara. Dale permiso o escaneá el QR con la cámara del teléfono.';return}
+  video.srcObject=S.stream;try{await video.play()}catch(e){}
+  let det=null;if('BarcodeDetector' in window){try{det=new BarcodeDetector({formats:['qr_code']})}catch(e){}}
+  if(!det&&!window.jsQR){try{await loadScript('https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js')}catch(e){}}
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
+  const loop=async()=>{
+    if(!S.stream)return;let txt=null;
+    try{
+      if(det){const r=await det.detect(video);if(r[0])txt=r[0].rawValue}
+      else if(window.jsQR&&video.videoWidth){cv.width=video.videoWidth;cv.height=video.videoHeight;ctx.drawImage(video,0,0);const d=ctx.getImageData(0,0,cv.width,cv.height);const c=jsQR(d.data,cv.width,cv.height);if(c)txt=c.data}
+    }catch(e){}
+    const tk=txt&&tokenDe(txt);
+    if(tk){cerrarCamara();return onQR(tk)}
+    if(txt)$('#serr').textContent='Ese QR no es de un móvil.';
+    setTimeout(loop,200);
+  };loop();
+}
+function cerrarCamara(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}}
+async function onQR(tk){
+  if(navigator.vibrate)navigator.vibrate(80);
+  S.qr={token:tk,escaneado:Date.now()};LS.set('lm_qr',S.qr);render();
+}
+
+/* ---- Paso 2: L.P. + PIN ---- */
+function vLogin(){
+  setTimeout(async()=>{const el=$('#qrint');if(!el||S.qr.numero)return;try{const i=await API.qr(S.qr.token);S.qr={...S.qr,...i};LS.set('lm_qr',S.qr);el.textContent='Interno '+i.numero+(i.descripcion?' — '+i.descripcion:'')}catch(e){S.qr=null;LS.del('lm_qr');toast(e.message,1);render()}},0);
+  return `<div class="ok-qr"><span style="font-size:28px">✅</span><div><div class="muted" style="font-size:12px">Móvil identificado por QR</div><b id="qrint">${S.qr.numero?'Interno '+esc(S.qr.numero)+(S.qr.descripcion?' — '+esc(S.qr.descripcion):''):'Verificando…'}</b></div><div class="sp"></div><button class="btn sec sm" style="width:auto" onclick="S.qr=null;LS.del('lm_qr');render()">Cambiar</button></div>
+<div class="card"><h2>Ingreso del personal</h2>
+<label>L.P.</label><input id="lp" inputmode="numeric" autocomplete="username" placeholder="Ej: 2373">
+<label>PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+<div class="err" id="lerr"></div>
+<button class="btn" onclick="doLogin()">Ingresar</button>
+${API.demo?'<p class="muted center" style="margin-top:12px">Demo: L.P. 2373 · PIN 1234</p>':''}
+</div>`}
+async function doLogin(){
+  const lp=v('lp'),pin=v('pin');if(!lp||!pin){$('#lerr').textContent='Completá L.P. y PIN';return}
+  if(!qrVigente()){toast('El escaneo venció. Escaneá de nuevo el QR del móvil',1);S.qr=null;LS.del('lm_qr');return render()}
+  $('#lerr').textContent='Verificando…';
+  try{
+    const r=await API.login(S.qr.token,lp,pin);
+    S.user={...r.persona,pin};LS.set('lm_user',S.user);
+    S.qr={...S.qr,...r.interno};LS.set('lm_qr',S.qr);
+    const a=getA();
+    if(a&&(a.lib.datos.interno!==r.interno.numero||a.lib.datos.a_cargo?.lp!==lp)&&!a.pendiente)setA(null);
+    if(!getA()&&r.abiertas&&r.abiertas.length){const l=r.abiertas[0];setA({lib:{id:l.id,folio:l.folio,estado:l.estado,datos:l.datos},pendiente:false})}
+    go('home');gpsStart();sync();
+  }catch(e){$('#lerr').textContent=e.message;if(/QR/.test(e.message)){S.qr=null;LS.del('lm_qr');setTimeout(render,1500)}}
+}
+function logout(){
+  const a=getA();
+  if(a&&a.lib.estado==='en_servicio'&&!confirm('El servicio sigue abierto y el recorrido deja de marcarse. ¿Salir igual?'))return;
+  if(a?.pendiente&&!confirm('Hay datos sin enviar. Quedan guardados en este celular. ¿Salir igual?'))return;
+  gpsStop();cerrarSesion();VIEW='home';render();
+}
+
+/* ---- Inicio ---- */
+function vHome(a){
+  const u=S.user;
+  let h=`<div class="card"><div class="muted">A cargo · Interno ${esc(S.qr?.numero)}</div><div style="font-weight:700;font-size:16px">${esc(u.jerarquia)} · L.P. ${esc(u.lp)}</div><div>${esc(u.nombre)}</div></div>`;
+  if(a&&a.lib.estado==='finalizada'){
+    h+=`<div class="card hero center"><div class="okbig">📤</div><b>Libreta cerrada</b><p class="muted">Se guardó en el celular y se envía apenas haya señal.</p>${S.lastErr?`<p class="err">${esc(S.lastErr)}</p>`:''}<button class="btn wa" onclick="sync()">Reintentar envío</button></div>`;
+  }else if(a){
+    const d=a.lib.datos;const lts=(d.cargas||[]).reduce((s,c)=>s+(+c.litros||0),0);
+    h+=`<div class="card hero"><div class="muted">Servicio en curso ${a.lib.folio?'· Folio '+a.lib.folio:''}</div><div class="big">Interno ${esc(d.interno)}</div>
+      <div class="muted">${esc(d.hs_desde)} a ${esc(d.hs_hasta)} hs · Km inicial ${km(d.km_inicial)} · Tanque ${esc(d.tanque_inicial)}</div>
+      <div class="muted" style="margin-top:4px">${(d.cargas||[]).length} carga(s) · ${lts} lts · ${(d.observaciones||[]).length} observación(es)</div></div>
+    ${gpsCard()}
+    <div class="grid2">
+      <button class="tile" onclick="go('carga')"><span class="ic">⛽</span>Carga de combustible<small>Litros, ticket, posnet</small></button>
+      <button class="tile" onclick="go('obs')"><span class="ic">📝</span>Novedad / Observación<small>Comisión, radiación…</small></button>
+      <button class="tile" onclick="go('ver')"><span class="ic">📄</span>Ver libreta<small>Lo cargado hasta ahora</small></button>
+      <button class="tile" onclick="go('recibir')"><span class="ic">✏️</span>Corregir recepción<small>Datos del inicio</small></button>
+    </div><div style="height:14px"></div>
+    <button class="btn ok" onclick="go('finalizar')">Finalizar servicio y entregar móvil</button>`;
+  }else{
+    h+=`<div class="card center"><div class="okbig">🚓</div><b>Interno ${esc(S.qr?.numero)} sin servicio activo</b><p class="muted">Al recibir el móvil cargá los datos de la libreta. El recorrido se empieza a marcar automáticamente.</p>
+      <button class="btn" onclick="go('recibir')">Recibir móvil / Iniciar servicio</button></div>`;
+  }
+  h+=`<button class="btn sec sm" style="margin-top:14px" onclick="logout()">Salir</button>`;
+  return h;
+}
+
+/* ---- Recibir móvil ---- */
+function vRecibir(a){
+  const d=a?a.lib.datos:{fecha:hoy(),hs_desde:'08:00',hs_hasta:'20:00',elementos:{},novedad_inicial:{con:false,texto:''}};
+  const el=d.elementos||{};
+  return `<button class="back" onclick="go('home')">‹ Volver</button>
+<div class="card"><h2><span class="n">1</span>Servicio</h2>
+<label>Fecha</label><input id="fecha" type="date" value="${esc(d.fecha)}">
+<div class="row"><div><label>De hs.</label><input id="hs_desde" type="time" value="${esc(d.hs_desde)}"></div><div><label>A hs.</label><input id="hs_hasta" type="time" value="${esc(d.hs_hasta)}"></div></div>
+</div>
+<div class="card"><h2><span class="n">2</span>Recibí interno</h2>
+<label>Interno Nº (según QR)</label><div class="ro">🚓 ${esc(S.qr?.numero)}${S.qr?.descripcion?' <span class="muted" style="font-weight:500;font-size:14px">— '+esc(S.qr.descripcion)+'</span>':''}</div>
+<label>Kilometraje</label><input id="km_inicial" type="number" inputmode="numeric" value="${esc(d.km_inicial??'')}" placeholder="Ej: 159267">
+<label>Tanque de combustible</label>${chips('tanque_inicial',TANQUE,d.tanque_inicial)}
+</div>
+<div class="card"><h2><span class="n">3</span>Elementos de seguridad</h2>
+${ELEMENTOS.map(([k,t])=>`<div class="elem"><span>${t}</span>${chips('el_'+k,['SI','NO'],el[k]===false?'NO':'SI','sn')}</div>`).join('')}
+</div>
+<div class="card"><h2><span class="n">4</span>Con / sin novedad</h2>
+${chips('nov_ini',['Sin novedad','Con novedad'],d.novedad_inicial?.con?'Con novedad':'Sin novedad')}
+<textarea id="nov_ini_txt" placeholder="Detalle de la novedad (daños, faltantes, etc.)" style="margin-top:10px">${esc(d.novedad_inicial?.texto||'')}</textarea>
+</div>
+<div class="err" id="ferr"></div>
+<button class="btn" onclick="guardarRecibir()">${a?'Guardar cambios':'Recibir móvil e iniciar servicio'}</button>`;
+}
+function guardarRecibir(){
+  const a=getA();
+  const f={fecha:v('fecha'),hs_desde:v('hs_desde'),hs_hasta:v('hs_hasta'),interno:S.qr.numero,km_inicial:v('km_inicial'),tanque_inicial:chipVal('tanque_inicial')};
+  const falta=[];if(!f.fecha)falta.push('fecha');if(!f.hs_desde||!f.hs_hasta)falta.push('horario');if(!f.km_inicial)falta.push('kilometraje');if(!f.tanque_inicial)falta.push('tanque');
+  if(falta.length){$('#ferr').textContent='Falta: '+falta.join(', ');return}
+  const conNov=chipVal('nov_ini')==='Con novedad',txt=v('nov_ini_txt');
+  if(conNov&&!txt){$('#ferr').textContent='Describí la novedad';return}
+  const elementos={};ELEMENTOS.forEach(([k])=>elementos[k]=chipVal('el_'+k)!=='NO');
+  const base=a?a.lib:{id:uid(),estado:'en_servicio',datos:{cargas:[],observaciones:[]}};
+  base.datos={...base.datos,...f,km_inicial:+f.km_inicial,elementos,novedad_inicial:{con:conNov,texto:conNov?txt:''},
+    a_cargo:{jerarquia:S.user.jerarquia,lp:S.user.lp,nombre:S.user.nombre},hora_recepcion:base.datos.hora_recepcion||ahora()};
+  saveLocal(base);toast(a?'Cambios guardados':'Servicio iniciado · marcando recorrido');go('home');gpsStart();
+}
+
+/* ---- Carga de combustible ---- */
+function vCarga(a){
+  if(!a)return vHome(a);const d=a.lib.datos;
+  const prev=(d.cargas||[]).map(c=>`<div class="it"><b>${esc(c.hora)} hs</b> · ${esc(c.litros)} lts ${esc(c.tipo)} · ${km(c.km)} km · $ ${esc(c.importe)}<br><span class="muted">Fact. ${esc(c.factura_tipo)} Nº ${esc(c.factura_nro)} · Posnet ${esc(c.posnet)}</span></div>`).join('');
+  return `<button class="back" onclick="go('home')">‹ Volver</button>
+<div class="card"><h2>⛽ Carga de combustible</h2>
+<div class="row"><div><label>Hora</label><input id="c_hora" type="time" value="${ahora()}"></div><div><label>Km del móvil</label><input id="c_km" type="number" inputmode="numeric" placeholder="${esc(d.km_inicial)}"></div></div>
+<div class="row"><div><label>Litros cargados</label><input id="c_lts" type="number" inputmode="decimal" step="0.01"></div><div><label>Importe $</label><input id="c_imp" type="number" inputmode="decimal" step="0.01"></div></div>
+<label>Combustible</label>${chips('c_tipo',COMB,'Nafta Súper')}
+<label>Ticket factura</label>${chips('c_ftipo',['A','B','C','Ticket'],'B')}
+<div class="row"><div><label>Nº de factura</label><input id="c_fnro" inputmode="numeric" placeholder="0001-00012345"></div><div><label>Cupón posnet Nº</label><input id="c_pos" inputmode="numeric"></div></div>
+<div class="err" id="ferr"></div>
+<button class="btn" onclick="guardarCarga()">Guardar carga</button>
+</div>
+${prev?`<div class="card list"><h2>Cargas de este servicio</h2>${prev}</div>`:''}`;
+}
+function guardarCarga(){
+  const a=getA();const c={hora:v('c_hora'),km:v('c_km'),litros:v('c_lts'),importe:v('c_imp'),tipo:chipVal('c_tipo'),factura_tipo:chipVal('c_ftipo'),factura_nro:v('c_fnro'),posnet:v('c_pos')};
+  if(!c.hora||!c.km||!c.litros||!c.tipo){$('#ferr').textContent='Completá hora, km, litros y combustible';return}
+  if(+c.km<+a.lib.datos.km_inicial){$('#ferr').textContent='El km no puede ser menor al inicial ('+km(a.lib.datos.km_inicial)+')';return}
+  const g=gpsInfo();if(g.last&&g.id===a.lib.id)c.pos={lat:g.last.lat,lng:g.last.lng};
+  c.km=+c.km;c.id=uid();a.lib.datos.cargas=[...(a.lib.datos.cargas||[]),c];saveLocal(a.lib);toast('Carga guardada');go('home');
+}
+
+/* ---- Observaciones ---- */
+function vObs(a){
+  if(!a)return vHome(a);const d=a.lib.datos;
+  const prev=(d.observaciones||[]).map(o=>`<div class="it"><b>${esc(o.hora)} hs</b> · ${esc(o.texto)}</div>`).join('');
+  return `<button class="back" onclick="go('home')">‹ Volver</button>
+<div class="card"><h2>📝 Novedad / Observación</h2>
+<p class="muted">Se colocan: si se inicia una comisión, las restantes cargas de combustible, la radiación del vehículo, etc.</p>
+<div class="chips" style="margin-bottom:8px">${['Inicio de comisión','Fin de comisión','Radiación del vehículo','Desperfecto mecánico'].map(t=>`<button type="button" onclick="const o=document.getElementById('o_txt');o.value=o.value?o.value+'. '+this.textContent:this.textContent">${t}</button>`).join('')}</div>
+<label>Hora</label><input id="o_hora" type="time" value="${ahora()}">
+<label>Detalle</label><textarea id="o_txt" placeholder="Escribí la novedad"></textarea>
+<div class="err" id="ferr"></div>
+<button class="btn" onclick="guardarObs()">Guardar</button></div>
+${prev?`<div class="card list"><h2>Cargadas en este servicio</h2>${prev}</div>`:''}`;
+}
+function guardarObs(){const a=getA();const o={hora:v('o_hora'),texto:v('o_txt')};if(!o.texto){$('#ferr').textContent='Escribí el detalle';return}const g=gpsInfo();if(g.last&&g.id===a.lib.id)o.pos={lat:g.last.lat,lng:g.last.lng};a.lib.datos.observaciones=[...(a.lib.datos.observaciones||[]),o];saveLocal(a.lib);toast('Observación guardada');go('home')}
+
+/* ---- Finalizar ---- */
+function vFinalizar(a){
+  if(!a)return vHome(a);const d=a.lib.datos,f=d.fin||{};
+  return `<button class="back" onclick="go('home')">‹ Volver</button>
+<div class="card"><h2>💳 Tarjeta de combustible</h2>
+<p class="muted">Entrego tarjeta de combustible y los comprobantes de carga al Jefe de Servicio.</p>
+<label>Hora de entrega</label><input id="t_hora" type="time" value="${esc(d.tarjeta?.hora||ahora())}">
+<label>Tarjeta Nº (16 dígitos)</label><input id="t_nro" inputmode="numeric" maxlength="19" value="${esc(d.tarjeta?.numero||'')}" placeholder="0000 0000 0000 0000" oninput="this.value=this.value.replace(/\\D/g,'').slice(0,16).replace(/(\\d{4})(?=\\d)/g,'$1 ')">
+</div>
+<div class="card"><h2>🏁 Fin del servicio</h2>
+<label>Hora de finalización</label><input id="f_hora" type="time" value="${esc(f.hora||d.hs_hasta||ahora())}">
+<label>Kilometraje final</label><input id="f_km" type="number" inputmode="numeric" value="${esc(f.km??'')}" placeholder="Mayor a ${km(d.km_inicial)}">
+<label>Tanque de combustible</label>${chips('f_tanque',TANQUE,f.tanque)}
+<label>Con / sin novedad</label>${chips('f_nov',['Sin novedad','Con novedad'],f.novedad?.con?'Con novedad':'Sin novedad')}
+<textarea id="f_nov_txt" placeholder="Detalle de la novedad" style="margin-top:10px">${esc(f.novedad?.texto||'')}</textarea>
+<label>Entrego el interno al (jerarquía y nombre de quien lo recibe)</label><input id="f_al" value="${esc(f.al||'')}" placeholder="Ej: Cabo PÉREZ Juan">
+</div>
+<div class="err" id="ferr"></div>
+<button class="btn ok" onclick="finalizar()">Cerrar libreta y enviar a administración</button>`;
+}
+function finalizar(){
+  const a=getA(),d=a.lib.datos;const tn=v('t_nro').replace(/\D/g,'');
+  const f={hora:v('f_hora'),km:v('f_km'),tanque:chipVal('f_tanque'),al:v('f_al')};
+  const conNov=chipVal('f_nov')==='Con novedad',txt=v('f_nov_txt');
+  if(!f.hora||!f.km||!f.tanque){$('#ferr').textContent='Completá hora, kilometraje y tanque';return}
+  if(+f.km<+d.km_inicial){$('#ferr').textContent='El km final no puede ser menor al inicial ('+km(d.km_inicial)+')';return}
+  if(tn&&tn.length!==16){$('#ferr').textContent='La tarjeta debe tener los 16 dígitos';return}
+  if(!tn&&(d.cargas||[]).length&&!confirm('No cargaste el número de tarjeta de combustible. ¿Continuar?'))return;
+  if(conNov&&!txt){$('#ferr').textContent='Describí la novedad';return}
+  const recorrido=(+f.km)-(+d.km_inicial);
+  if(!confirm(`Cerrar libreta del interno ${d.interno}\nRecorrido (odómetro): ${recorrido.toLocaleString('es-AR')} km\nRecorrido GPS: ${gpsInfo().km.toFixed(1)} km\n\nUna vez enviada no se puede modificar.`))return;
+  gpsStop();const g=gpsInfo();
+  a.lib.datos={...d,tarjeta:{hora:v('t_hora'),numero:tn},fin:{...f,km:+f.km,novedad:{con:conNov,texto:conNov?txt:''},...(g.last&&g.id===a.lib.id?{pos:{lat:g.last.lat,lng:g.last.lng}}:{})}};
+  a.lib.estado='finalizada';setA({lib:a.lib,pendiente:true});go('home');sync();
+}
+
+/* ---- Ver ---- */
+function vVer(a){
+  if(!a)return vHome(a);const d=a.lib.datos,el=d.elementos||{},g=gpsInfo();
+  const kv=(k,val)=>`<div class="kv"><span>${k}</span><span>${val}</span></div>`;
+  return `<button class="back" onclick="go('home')">‹ Volver</button>
+<div class="card"><h2>📄 Libreta ${a.lib.folio?'· Folio '+a.lib.folio:''}</h2>
+${kv('Fecha',esc(d.fecha?.split('-').reverse().join('/')))}${kv('Horario',esc(d.hs_desde)+' a '+esc(d.hs_hasta))}
+${kv('A cargo',esc(d.a_cargo?.jerarquia+' L.P. '+d.a_cargo?.lp+' '+d.a_cargo?.nombre))}
+${kv('Interno',esc(d.interno))}${kv('Km inicial',km(d.km_inicial))}${kv('Tanque',esc(d.tanque_inicial))}
+${kv('Recorrido GPS',(g.id===a.lib.id?g.km:0).toFixed(1)+' km')}
+${ELEMENTOS.map(([k,t])=>kv(t,el[k]===false?'<span style="color:#fca5a5">NO</span>':'SI')).join('')}
+${kv('Novedad al recibir',d.novedad_inicial?.con?esc(d.novedad_inicial.texto):'Sin novedad')}
+</div>
+<div class="card list"><h2>Cargas</h2>${(d.cargas||[]).map(c=>`<div class="it"><b>${esc(c.hora)}</b> · ${esc(c.litros)} lts ${esc(c.tipo)} · $ ${esc(c.importe)}</div>`).join('')||'<p class="muted">Sin cargas</p>'}</div>
+<div class="card list"><h2>Observaciones</h2>${(d.observaciones||[]).map(o=>`<div class="it"><b>${esc(o.hora)}</b> · ${esc(o.texto)}</div>`).join('')||'<p class="muted">Sin observaciones</p>'}</div>`;
+}
+function vOk(){const u=LS.get('lm_ultimo',{});return `<div class="card hero center"><div class="okbig">✅</div><div class="big">Libreta enviada</div><p>Folio ${esc(u.folio)} · Interno ${esc(u.interno)}${u.km_gps?' · '+(+u.km_gps).toFixed(1)+' km GPS':''}</p><p class="muted">Administración ya la tiene para imprimir. Se cerró la sesión; para el próximo servicio hay que volver a escanear el QR.</p><button class="btn" onclick="go('home')">Listo</button></div>`}
+
+/* ============ ARRANQUE ============ */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+(async()=>{render();try{await API.init()}catch(e){toast(e.message,1)}render();if(S.user&&S.qr){gpsStart();sync()}})();
+</script>
+</body>
+</html>
